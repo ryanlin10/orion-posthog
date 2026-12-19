@@ -12,7 +12,7 @@ export const LABEL_EVENT = 'orion_label';
 export const MOOD_MODEL = 'orion:mood';
 export const BASE = 'orion:base';
 
-export function createLive({ win, posthog, permitted, every = 2000, heartbeat = 60000, confirm = 2, history = 8, send = true, fetchJson, fetchBytes, ort }) {
+export function createLive({ win, posthog, permitted, every = 500, heartbeat = 60000, confirm = 2, history = 8, send = true, fetchJson, fetchBytes, ort }) {
   if (!Number.isInteger(every) || every < 250) throw new RangeError('Invalid live interval');
   const models = new Map();
   const listeners = new Set();
@@ -104,7 +104,7 @@ export function createLive({ win, posthog, permitted, every = 2000, heartbeat = 
       }
     }
   }
-  function loadMood({ local = false, hold = 2000, agents = [] } = {}) {
+  function loadMood({ local = false, hold = 800, agents = [] } = {}) {
     const existing = models.get(MOOD_SPEC.name);
     if (existing) { existing.local = existing.local && local; return MOOD_SPEC.name; }
     models.set(MOOD_SPEC.name, { spec: { ...MOOD_SPEC, agents }, mood: createMood(), local, hold, label: undefined, since: 0, earlier: [],
