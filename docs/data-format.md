@@ -97,7 +97,7 @@ Quality counters describe recorder-local observations before the current capture
 
 ## orion_label
 
-Sent when a live label changes (after it wins `confirm` consecutive scores, two by default) and every 60 seconds while it holds. The SDK adds `$session_id`, `$pathname` and identity as for any event.
+Deployed and base models score every 500 ms by default (`live.every`). The first label is sent on the first valid score; a new category is sent after it wins `live.confirm` consecutive scores (two by default). A heartbeat repeats the current label every 60 seconds. The SDK adds `$session_id`, `$pathname` and identity as for any event.
 
 | Property | Meaning |
 | --- | --- |
@@ -114,7 +114,7 @@ Sent when a live label changes (after it wins `confirm` consecutive scores, two 
 
 Live scoring follows the training rules: a window is scored only if it has at least `min_events` input records and, unless the recipe allowed gaps, no capture gap. Without a score the label stays as it was; consent loss, pause and session or person changes clear it.
 
-The built-in mood reading (`mood: true`) sends the same event with `model: "orion-mood"`, `model_version: 1`, `target: "mood"` and a label from `angry`, `frustrated`, `calm`, `anxious`, `confused` and `pleased`. It updates every 100 ms from the last two seconds of pointer movement and four seconds of presses; a new mood is sent once it has held for 2 seconds, and the heartbeat repeats it only while there is input. Its `evidence` gives pointer speed, turns per second and clicks per second.
+The built-in mood reading (`mood: true`) sends the same event with `model: "orion-mood"`, `model_version: 1`, `target: "mood"` and a label from `angry`, `frustrated`, `calm`, `anxious`, `confused` and `pleased`. It updates every 100 ms from the last two seconds of pointer movement and four seconds of presses; a new mood is sent once it has held for 800 ms by default (`mood.hold`), and the heartbeat repeats it only while there is input. Its `evidence` gives pointer speed, turns per second and clicks per second.
 
 The base model (`base: true`) sends it with `model: "orion-base"`, `model_version: 1`, `target: "affect"` and `neutral` or `negative`, scored like a deployed model on the last 10 seconds. `confidence` is the calibrated probability of the label; `negative` starts at 0.25. It is weak (right about a quarter of the time when it says `negative`); see [base-model.md](base-model.md).
 

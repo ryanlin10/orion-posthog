@@ -1,7 +1,7 @@
 # The base model
 
 `orion.connect(posthog, { base: true })` runs a model that ships inside orion.js, so a site gets a reading before it has
-trained its own. It is model `orion-base`, target `affect`, labels `neutral` or `negative`, scored every 2 seconds on
+trained its own. It is model `orion-base`, target `affect`, labels `neutral` or `negative`, scored every 500 ms by default on
 the last 10 seconds of input like any deployed model.
 
 **What it reads:** typing rhythm (press-to-press and release-to-press quartiles, hold quartiles, pauses) and pointer

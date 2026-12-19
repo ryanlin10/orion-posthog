@@ -116,6 +116,27 @@ test('connect: models load from URLs and labels clear on pause', async () => {
   }
 });
 
+test('connect scores on the default or configured interval and publishes the first valid label', async t => {
+  for (const every of [undefined, 1250]) {
+    const e = environment(), labels = [];
+    let now = 0, score, interval;
+    e.win.performance.now = () => now;
+    e.win.setInterval = (fn, ms) => { score = fn; interval = ms; return 1; };
+    e.win.clearInterval = () => {};
+    const orion = connect(e.posthog, { window: e.win, allowSynthetic: true, models: [MODEL], live: { every } });
+    t.after(() => orion.stop());
+    orion.onLabel(ctx => labels.push(ctx.label));
+    await orion.ready;
+    assert.equal(interval, every ?? 500);
+    e.emit('keydown', { code: 'KeyA', timeStamp: 10 });
+    e.emit('keyup', { code: 'KeyA', timeStamp: 90 });
+    assert.deepEqual(labels, []);
+    now = interval;
+    await score();
+    assert.deepEqual(labels, ['no']);
+  }
+});
+
 test('key classes and field kinds never carry identities', () => {
   assert.deepEqual(['KeyQ', 'Digit7', 'Space', 'Delete', 'NumpadEnter', 'ShiftLeft', 'ArrowUp', 'PageDown', 'Comma'].map(keyType),
     ['letter', 'digit', 'space', 'delete', 'enter', 'modifier', 'navigation', 'navigation', 'other']);

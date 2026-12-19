@@ -42,7 +42,7 @@ export function connect(posthog, options = {}) {
   const selfReport = settings => createSelfReport({ win, posthog, permitted: recorder.permitted, recorderId: () => recorder.recorderId,
     mood: () => labeller.mood(), fetchJson, options: settings });
   try {
-    labeller = createLive({ win, posthog, permitted: recorder.permitted, every: live.every ?? 2000,
+    labeller = createLive({ win, posthog, permitted: recorder.permitted, every: live.every ?? undefined,
       heartbeat: live.heartbeat ?? 60000, confirm: live.confirm ?? 2, send: live.send ?? true, fetchJson,
       fetchBytes: async url => new Uint8Array(await fetchWith(win, url, r => r.arrayBuffer())),
       ort: options.ort ?? win.ort });

@@ -82,6 +82,21 @@ test('a local mood reading feeds the question but sends nothing and stays out of
   assert.deepEqual(live.stats().models, []);
 });
 
+test('onLabel waits for the default or configured mood hold', async () => {
+  for (const hold of [undefined, 1500]) {
+    const c = liveClock(), labels = [];
+    const live = createLive({ win: c.win, posthog: {}, permitted: () => true, send: false });
+    live.onLabel(ctx => labels.push(ctx.label));
+    await live.load('orion:mood', { hold });
+    c.run(hold ?? 800);
+    assert.equal(live.mood().mood, 'calm');
+    assert.deepEqual(labels, []);
+    c.run((hold ?? 800) + 100);
+    assert.deepEqual(labels, ['calm']);
+    live.stop();
+  }
+});
+
 test('self-report answers: two positive and two negative, ranked by the survey file, the mood, or in order', () => {
   const table = { '*': { quiet: ['calm', 'engaged', 'confused', 'bored'] }, '/checkout': { frustrated: ['confident', 'calm', 'frustrated', 'angry'], '*': ['calm', 'pleased', 'anxious', 'confused'] } };
   assert.deepEqual(surveyEntry(table, '/checkout/payment'), table['/checkout']);
